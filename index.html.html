@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>RizqPlan — Pakistan Personal Budget & Wealth App</title>
+  <!-- Mobile App & PWA Meta Tags -->
+  <meta name="theme-color" content="#064E3B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RizqPlan" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="RizqPlan" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F9FAF8;
+      color: #0F172A;
+      overscroll-behavior-y: contain;
+      padding-bottom: calc(5.25rem + var(--sab));
+    }
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 2rem;
+      }
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Native App Touch & Scroll Feel */
+    button, a, select, input {
+      touch-action: manipulation;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Serene Custom Range Sliders */
+    input[type="range"].rizq-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #E4E8E3;
+      border-radius: 999px;
+      outline: none;
+      transition: background 0.2s;
+    }
+    input[type="range"].rizq-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #064E3B;
+      cursor: pointer;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.28);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].rizq-slider::-webkit-slider-thumb:hover,
+    input[type="range"].rizq-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+      background: #047857;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    @keyframes appFadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .app-view-enter {
+      animation: appFadeUp 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#064E3B] selection:text-white">
+
+  <!-- 1. App Top Bar (with Safe-Area Top Support & Install App Action) -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-[#E4E8E3] sticky top-0 z-30" style="padding-top: var(--sat);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- App Brand Mark + Live Status -->
+      <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#064E3B] to-[#047857] flex items-center justify-center text-white shadow-xs">
+            <svg class="w-5 h-5 text-[#6EE7B7]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center space-x-1.5">
+              <span class="text-lg sm:text-xl font-extrabold font-display tracking-tight text-slate-900">RizqPlan</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-md bg-emerald-50 text-[#064E3B] border border-emerald-200">App</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden lg:inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F9FAF8] border border-[#E4E8E3] text-xs font-medium text-slate-600 tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+          <span>CPI Inflation: <strong class="text-slate-900">9.7%</strong></span>
+          <span class="text-slate-300">·</span>
+          <span>SBP Rate: <strong class="text-slate-900">12.0%</strong></span>
+        </div>
+      </div>
+
+      <!-- Segmented Controls + Install App Button -->
+      <div class="flex items-center gap-2">
+        <!-- Filer / Non-Filer -->
+        <div class="inline-flex rounded-xl bg-[#F9FAF8] p-1 border border-[#E4E8E3]" role="group" aria-label="Tax Status">
+          <button type="button" id="btn-filer" onclick="setFiler(true)"
+            class="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all bg-[#064E3B] text-white shadow-2xs">
+            Filer (15%)
+          </button>
+          <button type="button" id="btn-nonfiler" onclick="setFiler(false)"
+            class="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+            Non-Filer (30%)
+          </button>
+        </div>
+
+        <!-- Shariah / Conventional -->
+        <div class="inline-flex rounded-xl bg-[#F9FAF8] p-1 border border-[#E4E8E3]" role="group" aria-label="Compliance Mode">
+          <button type="button" id="btn-shariah" onclick="setShariah(true)"
+            class="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+            Shariah
+          </button>
+          <button type="button" id="btn-conv" onclick="setShariah(false)"
+            class="px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all bg-[#064E3B] text-white shadow-2xs">
+            Conventional
+          </button>
+        </div>
+
+        <!-- Install App Button -->
+        <button type="button" id="btn-install-app" onclick="triggerAppInstall()"
+          class="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-[#D97706] hover:bg-[#F59E0B] text-white text-xs font-bold shadow-xs transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span class="hidden sm:inline">Install App</span>
+          <span class="sm:hidden">Install</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile App Quick-Jump Pill Strip (Visible on Mobile & Tablet) -->
+    <div class="md:hidden border-t border-[#E4E8E3]/70 bg-[#F9FAF8]/90 px-4 py-2 flex items-center justify-between text-[11px] font-semibold text-slate-600 tabular-nums">
+      <div class="flex items-center space-x-1.5">
+        <span id="offline-dot" class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+        <span id="offline-label">App Ready · Offline Cached</span>
+      </div>
+      <span>CPI <strong class="text-slate-900">9.7%</strong> · SBP <strong class="text-slate-900">12.0%</strong></span>
+    </div>
+  </header>
+
+  <!-- Main App Shell Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- 2. Hero Inflow & Instant Surplus Banner -->
+    <section id="app-sec-overview" data-app-section="overview" class="app-view-enter grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch" aria-label="Inflow and Investable Surplus">
+      <!-- Left Card: Monthly Net Salary Input (7 Cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-[#E4E8E3] p-5 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5 sm:space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#047857]">Monthly Take-Home Inflow</span>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">What is your monthly net salary?</h1>
+          </div>
+
+          <!-- Tier-1 Metro / Tier-2 City Pill -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Metro Cities Dropdown -->
+            <div class="inline-flex items-center space-x-1.5">
+              <label for="metro-select" class="text-[11px] font-semibold text-slate-500">Metro:</label>
+              <select id="metro-select" onchange="setCity(this.value, 'metro')"
+                aria-label="Select Metro City"
+                class="px-3 py-1.5 text-xs font-bold rounded-full bg-[#064E3B] border border-[#064E3B] text-white outline-none transition-all cursor-pointer">
+                <option value="" disabled>Select Metro...</option>
+                <option value="islamabad" selected>Islamabad</option>
+                <option value="karachi">Karachi</option>
+                <option value="lahore">Lahore</option>
+              </select>
+            </div>
+
+            <!-- Tier-2 Cities Dropdown -->
+            <div class="inline-flex items-center space-x-1.5">
+              <label for="tier2-select" class="text-[11px] font-semibold text-slate-500">Tier-2:</label>
+              <select id="tier2-select" onchange="setCity(this.value, 'tier2')"
+                aria-label="Select Tier-2 City"
+                class="px-3 py-1.5 text-xs font-bold rounded-full bg-white border border-[#E4E8E3] text-slate-800 hover:border-[#064E3B] outline-none transition-all cursor-pointer">
+                <option value="" selected disabled>Select Tier-2...</option>
+                <option value="rawalpindi">Rawalpindi</option>
+                <option value="peshawar">Peshawar</option>
+                <option value="faisalabad">Faisalabad</option>
+                <option value="multan">Multan</option>
+                <option value="quetta">Quetta</option>
+                <option value="sialkot">Sialkot</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Large Inviting Salary Input with Live Commas -->
+        <div class="relative flex items-center">
+          <span class="absolute left-5 text-xl sm:text-2xl font-bold font-display text-[#064E3B]">Rs.</span>
+          <input id="salary-input" type="text" inputmode="numeric" value="250,000"
+            onfocus="this.select()"
+            oninput="handleSalaryInput(this)"
+            aria-label="Monthly Net Salary in PKR"
+            class="w-full pl-16 pr-5 py-4 text-3xl sm:text-4xl font-extrabold font-display tabular-nums text-slate-900 bg-[#F9FAF8] border-2 border-[#E4E8E3] focus:border-[#064E3B] focus:bg-white rounded-2xl outline-none transition-all" />
+        </div>
+
+        <!-- 4 Clean Quick-Select Pills -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-medium text-slate-400 mr-1">Quick select:</span>
+          <button type="button" onclick="setSalary(100000)" data-sal="100000"
+            class="sal-pill px-4 py-1.5 rounded-full text-xs font-semibold tabular-nums bg-[#F9FAF8] border border-[#E4E8E3] text-slate-700 hover:border-[#064E3B] transition-all">
+            100k
+          </button>
+          <button type="button" onclick="setSalary(250000)" data-sal="250000"
+            class="sal-pill px-4 py-1.5 rounded-full text-xs font-semibold tabular-nums bg-[#064E3B] border border-[#064E3B] text-white transition-all">
+            250k
+          </button>
+          <button type="button" onclick="setSalary(500000)" data-sal="500000"
+            class="sal-pill px-4 py-1.5 rounded-full text-xs font-semibold tabular-nums bg-[#F9FAF8] border border-[#E4E8E3] text-slate-700 hover:border-[#064E3B] transition-all">
+            500k
+          </button>
+          <button type="button" onclick="setSalary(1000000)" data-sal="1000000"
+            class="sal-pill px-4 py-1.5 rounded-full text-xs font-semibold tabular-nums bg-[#F9FAF8] border border-[#E4E8E3] text-slate-700 hover:border-[#064E3B] transition-all">
+            1M
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Card: Glowing Deep Imperial Emerald Investable Surplus Card (5 Cols) -->
+      <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#047857] p-5 sm:p-8 text-white shadow-lg shadow-emerald-950/10 flex flex-col justify-between relative overflow-hidden">
+        <!-- Subtle Ambient Glow -->
+        <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#10B981]/20 blur-2xl pointer-events-none"></div>
+
+        <div class="space-y-2 relative z-10">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-200">Monthly Investable Surplus</span>
+            <span id="hero-saved-badge" class="px-3 py-1 rounded-full text-xs font-bold tabular-nums bg-white/15 text-[#6EE7B7] backdrop-blur-xs">
+              30% of Income Saved
+            </span>
+          </div>
+
+          <div class="pt-2">
+            <p id="hero-surplus-amount" class="text-4xl sm:text-5xl font-extrabold font-display tabular-nums tracking-tight text-white">
+              Rs. 75,000
+            </p>
+            <p class="text-xs text-emerald-100/85 mt-1.5">
+              Ready to deploy into inflation-beating assets every month
+            </p>
+          </div>
+        </div>
+
+        <!-- Crisp Insight + Saffron Gold Action Pill -->
+        <div class="mt-6 pt-5 border-t border-white/15 space-y-4 relative z-10">
+          <div class="flex items-start space-x-2.5 text-xs text-emerald-50 leading-relaxed">
+            <span class="w-2 h-2 rounded-full bg-[#F59E0B] mt-1.5 shrink-0"></span>
+            <p id="hero-insight-line">
+              Your target portfolio yields <strong class="text-white font-semibold">~15.6% net</strong>—beating Pakistan’s <strong class="text-emerald-200 font-semibold">9.7% inflation</strong> by <strong class="text-[#FDE68A] font-semibold">+5.9%</strong> every year.
+            </p>
+          </div>
+
+          <button type="button" onclick="navigateAppTab('invest')"
+            class="w-full inline-flex items-center justify-center px-5 py-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider bg-[#D97706] hover:bg-[#F59E0B] active:scale-[0.99] text-white shadow-md shadow-amber-950/20 transition-all">
+            <span>Deploy Rs. <span id="cta-surplus-text">75,000</span> Now</span>
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Clean 2-Column Interactive Workspace -->
+    <section id="workspace-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 items-start">
+
+      <!-- LEFT CARD: Smart Living Budget (6 Cols) -->
+      <div id="app-sec-budget" data-app-section="budget" class="app-view-enter lg:col-span-6 bg-white rounded-3xl border border-[#E4E8E3] p-5 sm:p-8 shadow-2xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Smart Living Budget</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Edit exact PKR amounts, % share, or drag sliders</p>
+          </div>
+          <!-- Budget Presets -->
+          <div class="inline-flex rounded-xl bg-[#F9FAF8] p-1 border border-[#E4E8E3]">
+            <button type="button" id="preset-rec" onclick="applyBudgetPreset('recommended')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#064E3B] text-white transition-all">
+              Recommended
+            </button>
+            <button type="button" id="preset-saver" onclick="applyBudgetPreset('saver')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Tight Saver
+            </button>
+            <button type="button" id="preset-reset" onclick="applyBudgetPreset('reset')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Single Clean Horizontal Stacked Progress Bar (100% Mathematically Reconciled) -->
+        <div id="budget-summary-box" class="p-4 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] space-y-2.5 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tabular-nums">
+            <span class="text-slate-700">
+              Living Expenses: <strong id="bar-exp-text" class="text-slate-900">Rs. 175,000 (70%)</strong>
+            </span>
+            <span id="bar-surplus-wrap" class="text-[#047857]">
+              Surplus: <strong id="bar-surplus-text" class="text-[#064E3B]">Rs. 75,000 (30%)</strong>
+            </span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-[#E4E8E3] overflow-hidden flex">
+            <div id="bar-exp-fill" class="h-full bg-slate-800 transition-all duration-200" style="width: 70%"></div>
+            <div id="bar-surplus-fill" class="h-full bg-[#10B981] transition-all duration-200" style="width: 30%"></div>
+          </div>
+          <!-- Overspending Warning Badge (Shown cleanly only when expenses > salary) -->
+          <div id="overspend-warning" class="hidden pt-1 flex items-center justify-between text-[11px] font-semibold text-[#DC2626]">
+            <span class="flex items-center space-x-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#DC2626] animate-pulse"></span>
+              <span id="overspend-msg">Expenses exceed salary by Rs. 0. Investable surplus is Rs. 0.</span>
+            </span>
+            <button type="button" onclick="applyBudgetPreset('recommended')" class="underline hover:text-red-800 ml-2 shrink-0">Fix Now</button>
+          </div>
+        </div>
+
+        <!-- Core + Custom Expense Items -->
+        <div id="expense-sliders-list" class="space-y-3.5">
+          <!-- Populated cleanly via JS -->
+        </div>
+
+        <!-- Add Custom Expense Action -->
+        <div class="pt-1">
+          <button type="button" onclick="addCustomExpense()"
+            class="w-full py-3.5 px-4 rounded-2xl border border-dashed border-[#064E3B]/40 bg-[#F9FAF8] hover:bg-emerald-50/70 active:scale-[0.99] text-[#064E3B] text-xs font-bold flex items-center justify-center space-x-2 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Add Custom Expense (e.g., Car Installment, Parents Support, Gym)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT CARD: Where to Invest Your Surplus (6 Cols) -->
+      <div id="app-sec-invest" data-app-section="invest" class="app-view-enter lg:col-span-6 bg-white rounded-3xl border border-[#E4E8E3] p-5 sm:p-8 shadow-2xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Where to Invest Your Surplus</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Auto-allocated across high-growth & sovereign yield</p>
+          </div>
+
+          <!-- Clean Strategy Pills -->
+          <div class="inline-flex rounded-xl bg-[#F9FAF8] p-1 border border-[#E4E8E3]">
+            <button type="button" id="strat-balanced" onclick="setStrategy('balanced')"
+              class="px-3 py-1 text-xs font-semibold rounded-lg bg-[#064E3B] text-white transition-all">
+              Balanced
+            </button>
+            <button type="button" id="strat-growth" onclick="setStrategy('growth')"
+              class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+              High Growth
+            </button>
+            <button type="button" id="strat-income" onclick="setStrategy('income')"
+              class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+              Safe Income
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Split Bar Across 3 Buckets -->
+        <div class="p-4 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] space-y-3">
+          <div class="w-full h-3 rounded-full overflow-hidden flex bg-[#E4E8E3]">
+            <div id="bucket-bar-psx" class="h-full bg-[#064E3B] transition-all duration-200" style="width: 45%"></div>
+            <div id="bucket-bar-bonds" class="h-full bg-[#D97706] transition-all duration-200" style="width: 35%"></div>
+            <div id="bucket-bar-mmf" class="h-full bg-[#10B981] transition-all duration-200" style="width: 20%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+            <div>
+              <div class="flex items-center space-x-1.5 text-slate-500 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#064E3B]"></span>
+                <span>PSX Stocks</span>
+              </div>
+              <p id="bucket-val-psx" class="font-bold text-slate-900 mt-0.5">Rs. 33,750 (45%)</p>
+            </div>
+            <div>
+              <div class="flex items-center space-x-1.5 text-slate-500 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#D97706]"></span>
+                <span id="bucket-lbl-bonds">Bonds / Sukuk</span>
+              </div>
+              <p id="bucket-val-bonds" class="font-bold text-slate-900 mt-0.5">Rs. 26,250 (35%)</p>
+            </div>
+            <div>
+              <div class="flex items-center space-x-1.5 text-slate-500 font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <span>Money Market</span>
+              </div>
+              <p id="bucket-val-mmf" class="font-bold text-slate-900 mt-0.5">Rs. 15,000 (20%)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Clean, Uncluttered Top Pick Cards -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Recommended Monthly Buys</span>
+            <span id="picks-mode-label" class="text-xs font-semibold text-[#047857]">Conventional + Sovereign</span>
+          </div>
+          <div id="top-picks-container" class="space-y-2.5">
+            <!-- Rendered cleanly via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.5 Existing Portfolio & Returns Tracker + SECP Brokerage Houses Directory -->
+    <section id="app-sec-portfolio" data-app-section="portfolio" class="app-view-enter grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 items-stretch" aria-label="Existing Holdings and Brokerage Houses">
+
+      <!-- LEFT: Existing Portfolio & Returns Tracker (7 Cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-[#E4E8E3] p-5 sm:p-8 shadow-2xs flex flex-col justify-between space-y-6">
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#047857]">Portfolio Tracker</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Already Invested? Track Your Returns</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Add your existing PSX stocks, T-Bills, Sukuk, or Mutual Funds to calculate real profit &amp; combined wealth</p>
+            </div>
+            <label class="inline-flex items-center space-x-2 px-3 py-2 rounded-xl bg-[#F9FAF8] border border-[#E4E8E3] cursor-pointer select-none">
+              <input type="checkbox" id="include-existing-toggle" checked onchange="toggleIncludeExisting(this.checked)"
+                class="w-4 h-4 accent-[#064E3B] rounded cursor-pointer" />
+              <span class="text-xs font-bold text-slate-800">Include in Trajectory</span>
+            </label>
+          </div>
+
+          <!-- Add Holding Form -->
+          <div class="p-4 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label for="hold-name" class="block text-[11px] font-semibold text-slate-500 mb-1">Asset / Ticker</label>
+                <input id="hold-name" type="text" placeholder="e.g., MEBL, FFC, GOP Sukuk"
+                  class="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="hold-type" class="block text-[11px] font-semibold text-slate-500 mb-1">Category</label>
+                <select id="hold-type"
+                  class="w-full px-2.5 py-2 text-xs font-semibold text-slate-900 bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none cursor-pointer">
+                  <option value="PSX Stock">PSX Stock</option>
+                  <option value="SBP Bond / Sukuk">Bond / Sukuk</option>
+                  <option value="Mutual Fund">Mutual Fund</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="hold-principal" class="block text-[11px] font-semibold text-slate-500 mb-1">Invested (Rs.)</label>
+                <input id="hold-principal" type="text" inputmode="numeric" placeholder="500,000"
+                  oninput="this.value = formatNumberWithCommas(parseCommaNumber(this.value))"
+                  class="w-full px-2.5 py-2 text-xs font-bold tabular-nums text-slate-900 bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="hold-current" class="block text-[11px] font-semibold text-slate-500 mb-1">Current Value (Rs.)</label>
+                <input id="hold-current" type="text" inputmode="numeric" placeholder="585,000"
+                  oninput="this.value = formatNumberWithCommas(parseCommaNumber(this.value))"
+                  class="w-full px-2.5 py-2 text-xs font-bold tabular-nums text-slate-900 bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex items-center space-x-2">
+                <label for="hold-yield" class="text-[11px] font-semibold text-slate-500">Expected Annual Yield (%):</label>
+                <input id="hold-yield" type="number" min="0" max="60" step="0.5" value="18.0"
+                  class="w-20 px-2.5 py-1 text-xs font-bold tabular-nums text-[#064E3B] bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-lg outline-none" />
+              </div>
+              <button type="button" onclick="addExistingHolding()"
+                class="px-4 py-2 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-white text-xs font-bold transition-all shadow-2xs">
+                + Add Holding
+              </button>
+            </div>
+            <p id="holding-form-error" class="hidden text-xs font-semibold text-[#DC2626]"></p>
+          </div>
+
+          <!-- Existing Holdings Summary Strip -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 tabular-nums">
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3]">
+              <span class="text-[11px] font-semibold text-slate-500">Current Portfolio</span>
+              <p id="exist-total-current" class="text-sm sm:text-lg font-extrabold font-display text-slate-900 mt-0.5">Rs. 0</p>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+              <span class="text-[11px] font-semibold text-[#064E3B]">Total Profit / Loss</span>
+              <p id="exist-total-gain" class="text-sm sm:text-lg font-extrabold font-display text-[#047857] mt-0.5">+Rs. 0 (0.0%)</p>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+              <span class="text-[11px] font-semibold text-[#D97706]">Est. Annual Income</span>
+              <p id="exist-annual-return" class="text-sm sm:text-lg font-extrabold font-display text-slate-900 mt-0.5">Rs. 0 / yr</p>
+            </div>
+          </div>
+
+          <!-- Holdings List -->
+          <div id="existing-holdings-list" class="space-y-2.5 max-h-[290px] overflow-y-auto pr-1">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] text-[11px] text-slate-600 leading-relaxed flex items-center justify-between gap-2">
+          <span><strong class="text-slate-900">Tax Calibration:</strong> Net annual yields automatically apply your <strong class="text-[#064E3B]">Active Filer / Non-Filer</strong> CGT &amp; dividend tax rate.</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: SECP-Licensed PSX Brokerage Houses & Account Portals (5 Cols) -->
+      <div class="lg:col-span-5 bg-white rounded-3xl border border-[#E4E8E3] p-5 sm:p-8 shadow-2xs flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#047857]">Execute &amp; Manage</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">PSX Brokerage Houses &amp; Portals</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Open a CDC Sahulat account or log in directly to trade</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-[#064E3B] border border-emerald-200 shrink-0">
+              SECP Regulated
+            </span>
+          </div>
+
+          <!-- Search + Filter Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl bg-[#F9FAF8] p-1 border border-[#E4E8E3] self-start">
+              <button type="button" id="brk-filter-all" onclick="setBrokerFilter('all')"
+                class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#064E3B] text-white transition-all">
+                All (7)
+              </button>
+              <button type="button" id="brk-filter-broker" onclick="setBrokerFilter('broker')"
+                class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                PSX Brokers
+              </button>
+              <button type="button" id="brk-filter-amc" onclick="setBrokerFilter('amc')"
+                class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                Funds / Sukuk
+              </button>
+            </div>
+
+            <div class="relative flex-1 sm:max-w-[175px]">
+              <input id="brk-search" type="text" placeholder="Search broker..."
+                oninput="renderBrokerageHouses()"
+                aria-label="Search brokerage houses"
+                class="w-full pl-3 pr-7 py-1.5 text-xs font-medium text-slate-900 bg-[#F9FAF8] border border-[#E4E8E3] focus:border-[#064E3B] focus:bg-white rounded-xl outline-none transition-all" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Aligned Scrollable Brokerage Directory -->
+          <div id="brokerage-houses-list" class="space-y-2.5 max-h-[395px] overflow-y-auto pr-1">
+            <!-- Populated cleanly via JS -->
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] text-[11px] text-slate-600 leading-relaxed">
+          <strong class="text-slate-900">Onboarding Checklist:</strong> Keep your <strong class="text-slate-800">CNIC, IBAN, and income proof</strong> ready for instant digital Sahulat Account setup (up to Rs. 1M limit).
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Bottom Visual Wealth Trajectory Card -->
+    <section id="app-sec-growth" data-app-section="growth" class="app-view-enter bg-white rounded-3xl border border-[#E4E8E3] p-5 sm:p-8 shadow-2xs space-y-6" aria-label="Long-Term Wealth Trajectory">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#047857]">Compounding Projection</span>
+          <h2 id="trajectory-heading" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+            Month-by-Month Wealth Trajectory (5 Years)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Projected compounding with dividend reinvestment vs. 9.7% inflation-eroded bank cash
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Monthly vs. Yearly Granularity Switcher -->
+          <div class="inline-flex rounded-xl bg-[#F9FAF8] p-1 border border-[#E4E8E3]" role="group" aria-label="Trajectory Granularity">
+            <button type="button" id="gran-monthly" onclick="setTrajectoryGranularity('monthly')"
+              class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#064E3B] text-white shadow-2xs transition-all">
+              Monthly Trajectory
+            </button>
+            <button type="button" id="gran-yearly" onclick="setTrajectoryGranularity('yearly')"
+              class="px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+              Yearly Trajectory
+            </button>
+          </div>
+
+          <!-- Horizon Switcher: 1 to 15 Years (Quick Pills + Fine Slider) -->
+          <div class="flex flex-wrap items-center gap-2 bg-[#F9FAF8] p-1.5 rounded-xl border border-[#E4E8E3]" role="group" aria-label="Investment Horizon">
+            <div class="inline-flex items-center space-x-1">
+              <button type="button" id="hor-1" onclick="setHorizon(1)"
+                class="hor-pill px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                1Y
+              </button>
+              <button type="button" id="hor-3" onclick="setHorizon(3)"
+                class="hor-pill px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                3Y
+              </button>
+              <button type="button" id="hor-5" onclick="setHorizon(5)"
+                class="hor-pill px-2.5 py-1 text-xs font-bold rounded-lg bg-[#064E3B] text-white shadow-2xs transition-all">
+                5Y
+              </button>
+              <button type="button" id="hor-10" onclick="setHorizon(10)"
+                class="hor-pill px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                10Y
+              </button>
+              <button type="button" id="hor-15" onclick="setHorizon(15)"
+                class="hor-pill px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                15Y
+              </button>
+            </div>
+
+            <div class="flex items-center space-x-2 pl-2 border-l border-[#E4E8E3]">
+              <input id="horizon-slider" type="range" min="1" max="15" step="1" value="5"
+                oninput="setHorizon(Number(this.value))"
+                aria-label="Custom horizon from 1 to 15 years"
+                class="rizq-slider w-20 sm:w-24" />
+              <span id="horizon-badge" class="text-xs font-extrabold tabular-nums text-[#064E3B] whitespace-nowrap">
+                5Y (60M)
+              </span>
+            </div>
+          </div>
+
+          <!-- Graph Expander Button -->
+          <button type="button" id="btn-expand-graph" onclick="toggleGraphExpand()"
+            aria-label="Expand or collapse trajectory chart"
+            class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-white border border-[#E4E8E3] hover:border-[#064E3B] text-slate-700 hover:text-[#064E3B] shadow-2xs transition-all">
+            <svg id="expand-graph-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+            <span id="expand-graph-label">Expand Graph</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chart + 3 Clean Summary KPI Callouts Beside the Chart -->
+      <div id="trajectory-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+        <!-- Spacious Chart.js Area/Line Chart (8 Cols -> 12 Cols when expanded) -->
+        <div id="trajectory-chart-col" class="lg:col-span-8 relative w-full h-[310px] sm:h-[340px] transition-all duration-300">
+          <canvas id="wealthTrajectoryChart"></canvas>
+        </div>
+
+        <!-- 3 Clean Summary KPI Callouts (4 Cols -> 3-column row when expanded) -->
+        <div id="trajectory-kpis-col" class="lg:col-span-4 space-y-4">
+          <!-- Callout 1: Total Contributed -->
+          <div class="p-5 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3]">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Contributed</span>
+            <p id="kpi-contributed" class="text-2xl font-extrabold font-display tabular-nums text-slate-900 mt-1">
+              Rs. 4,500,000
+            </p>
+            <p id="kpi-contributed-sub" class="text-xs text-slate-500 mt-0.5">60 monthly deposits</p>
+          </div>
+
+          <!-- Callout 2: Projected Portfolio Value -->
+          <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#064E3B]">Projected Portfolio Value</span>
+            <p id="kpi-projected" class="text-2xl sm:text-3xl font-extrabold font-display tabular-nums text-[#064E3B] mt-1">
+              Rs. 6,748,920
+            </p>
+            <p id="kpi-projected-sub" class="text-xs font-medium text-[#047857] mt-0.5">+Rs. 2,248,920 net compounding gain</p>
+          </div>
+
+          <!-- Callout 3: Inflation Beaten By (+Rs. X) -->
+          <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#D97706]">Inflation Beaten By</span>
+            <p id="kpi-beat-inflation" class="text-2xl font-extrabold font-display tabular-nums text-slate-900 mt-1">
+              +Rs. 3,195,410
+            </p>
+            <p class="text-xs text-slate-600 mt-0.5">Extra wealth vs. idle bank cash at 9.7% CPI</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible & Scrollable Month-by-Month Schedule -->
+      <div class="pt-2 border-t border-[#E4E8E3]">
+        <details id="monthly-schedule-details" class="group" open>
+          <summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none py-2 text-sm font-bold text-slate-900 hover:text-[#064E3B] transition-colors">
+            <div class="flex items-center space-x-2">
+              <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+              <span>Month-by-Month Compounding & Cashflow Schedule</span>
+              <span id="schedule-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F9FAF8] border border-[#E4E8E3] text-slate-600 tabular-nums">
+                60 Months
+              </span>
+            </div>
+            <span class="text-xs font-semibold text-[#047857] group-open:hidden">Show Table ↓</span>
+            <span class="text-xs font-semibold text-slate-400 hidden group-open:inline">Hide Table ↑</span>
+          </summary>
+
+          <div class="mt-3 rounded-2xl border border-[#E4E8E3] overflow-hidden">
+            <div class="max-h-80 overflow-y-auto overflow-x-auto">
+              <table class="min-w-full divide-y divide-[#E4E8E3] text-left">
+                <thead class="bg-[#F9FAF8] sticky top-0 z-10 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">Month</th>
+                    <th class="px-4 py-3 text-right">Monthly Invested</th>
+                    <th class="px-4 py-3 text-right">Monthly Yield Earned</th>
+                    <th class="px-4 py-3 text-right">Cumulative Invested</th>
+                    <th class="px-4 py-3 text-right">Portfolio Value</th>
+                    <th class="px-4 py-3 text-right">Real Value (After 9.7% CPI)</th>
+                  </tr>
+                </thead>
+                <tbody id="monthly-schedule-body" class="divide-y divide-slate-100 bg-white text-xs tabular-nums">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Native Mobile Bottom App Tab Bar (Fixed at Bottom on Mobile Viewports) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E4E8E3] shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
+       style="padding-bottom: var(--sab);"
+       aria-label="App Bottom Navigation">
+    <div class="grid grid-cols-5 h-16">
+      <button type="button" onclick="navigateAppTab('overview')" data-nav-tab="overview"
+        class="app-nav-btn flex flex-col items-center justify-center space-y-1 text-[#064E3B] font-bold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" />
+        </svg>
+        <span class="text-[10px]">Home</span>
+      </button>
+
+      <button type="button" onclick="navigateAppTab('budget')" data-nav-tab="budget"
+        class="app-nav-btn flex flex-col items-center justify-center space-y-1 text-slate-400 font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+        </svg>
+        <span class="text-[10px]">Budget</span>
+      </button>
+
+      <button type="button" onclick="navigateAppTab('invest')" data-nav-tab="invest"
+        class="app-nav-btn flex flex-col items-center justify-center space-y-1 text-slate-400 font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[10px]">Invest</span>
+      </button>
+
+      <button type="button" onclick="navigateAppTab('portfolio')" data-nav-tab="portfolio"
+        class="app-nav-btn flex flex-col items-center justify-center space-y-1 text-slate-400 font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" />
+        </svg>
+        <span class="text-[10px]">Portfolio</span>
+      </button>
+
+      <button type="button" onclick="navigateAppTab('growth')" data-nav-tab="growth"
+        class="app-nav-btn flex flex-col items-center justify-center space-y-1 text-slate-400 font-semibold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+        </svg>
+        <span class="text-[10px]">Growth</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install App / Add to Home Screen Modal Sheet -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="bg-white w-full max-w-md rounded-3xl border border-[#E4E8E3] p-6 shadow-2xl space-y-5 app-view-enter">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#064E3B] to-[#047857] flex items-center justify-center text-white shadow-md">
+            <svg class="w-6 h-6 text-[#6EE7B7]" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="install-modal-title" class="text-lg font-extrabold font-display text-slate-900">Install RizqPlan App</h3>
+            <p class="text-xs text-slate-500">Run full-screen with offline access on any device</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeInstallModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600 bg-[#F9FAF8] p-4 rounded-2xl border border-[#E4E8E3]">
+        <div class="flex items-start space-x-2.5">
+          <span class="px-2 py-0.5 rounded-md bg-[#064E3B] text-white font-bold shrink-0">iPhone / Safari</span>
+          <p>Tap the <strong class="text-slate-900">Share</strong> button at the bottom of Safari, then select <strong class="text-slate-900">“Add to Home Screen”</strong>.</p>
+        </div>
+        <div class="flex items-start space-x-2.5 pt-2 border-t border-slate-200/70">
+          <span class="px-2 py-0.5 rounded-md bg-[#D97706] text-white font-bold shrink-0">Android / Desktop</span>
+          <p>Tap the browser menu (<strong class="text-slate-900">⋮</strong>) and choose <strong class="text-slate-900">“Install App”</strong> or <strong class="text-slate-900">“Add to Home screen”</strong>.</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeInstallModal()"
+        class="w-full py-3 rounded-2xl bg-[#064E3B] hover:bg-[#047857] text-white text-xs font-bold uppercase tracking-wider transition-all">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. PROGRESSIVE WEB APP (PWA) MANIFEST, SERVICE WORKER & APP NAVIGATION
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#064E3B"/><path d="M112 356L216 252l78 78 106-106M336 224h64v64" fill="none" stroke="#6EE7B7" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+        const manifestObj = {
+          name: 'RizqPlan — Pakistan Budget & Wealth App',
+          short_name: 'RizqPlan',
+          description: 'Personal budget planner, PSX stock & Sukuk allocator, and compounding wealth tracker for Pakistan.',
+          start_url: '.',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#F9FAF8',
+          theme_color: '#064E3B',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) {
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+
+        // Register inline Service Worker for offline caching when supported
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'rizqplan-app-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request)
+                  .then((res) => {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (_) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      const updateNetworkStatus = () => {
+        const dot = document.getElementById('offline-dot');
+        const lbl = document.getElementById('offline-label');
+        if (!dot || !lbl) return;
+        if (navigator.onLine) {
+          dot.className = 'w-2 h-2 rounded-full bg-[#10B981]';
+          lbl.textContent = 'App Ready · Live & Offline Cached';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-[#F59E0B]';
+          lbl.textContent = 'Offline Mode · App Active';
+        }
+      };
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+      updateNetworkStatus();
+    }
+
+    async function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      document.getElementById('install-modal').classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('install-modal').classList.add('hidden');
+    }
+
+    function navigateAppTab(tabKey) {
+      // Update bottom tab bar active styling
+      document.querySelectorAll('.app-nav-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-nav-tab') === tabKey;
+        btn.className = isTarget
+          ? 'app-nav-btn flex flex-col items-center justify-center space-y-1 text-[#064E3B] font-bold transition-colors'
+          : 'app-nav-btn flex flex-col items-center justify-center space-y-1 text-slate-400 font-semibold transition-colors';
+      });
+
+      const targetEl = document.getElementById(`app-sec-${tabKey}`);
+      if (targetEl) {
+        const headerOffset = 92;
+        const topPos = targetEl.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+      }
+    }
+
+    function setupScrollSpy() {
+      const sections = ['overview', 'budget', 'invest', 'portfolio', 'growth'];
+      window.addEventListener('scroll', () => {
+        const scrollPos = window.scrollY + 180;
+        let current = 'overview';
+        for (const key of sections) {
+          const el = document.getElementById(`app-sec-${key}`);
+          if (el && el.offsetTop <= scrollPos) {
+            current = key;
+          }
+        }
+        document.querySelectorAll('.app-nav-btn').forEach(btn => {
+          const isTarget = btn.getAttribute('data-nav-tab') === current;
+          btn.className = isTarget
+            ? 'app-nav-btn flex flex-col items-center justify-center space-y-1 text-[#064E3B] font-bold transition-colors'
+            : 'app-nav-btn flex flex-col items-center justify-center space-y-1 text-slate-400 font-semibold transition-colors';
+        });
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // 1. MACRO BENCHMARKS, CITY PROFILES & EXPENSE CATEGORIES
+    // =========================================================================
+    const CPI_INFLATION = 0.097;   // 9.7% YoY Pakistan CPI Inflation (PBS)
+    const SBP_POLICY_RATE = 0.120; // 12.0% SBP Policy Rate
+
+    const CITY_PROFILES = {
+      islamabad:  { name: 'Islamabad',  tier: 'metro', rec: { housing: 24, groceries: 16, utilities: 12, healthEdu: 8, lifestyle: 12 }, saver: { housing: 19, groceries: 13, utilities: 10, healthEdu: 7, lifestyle: 7 } },
+      karachi:    { name: 'Karachi',    tier: 'metro', rec: { housing: 22, groceries: 16, utilities: 13, healthEdu: 8, lifestyle: 11 }, saver: { housing: 18, groceries: 13, utilities: 10, healthEdu: 7, lifestyle: 7 } },
+      lahore:     { name: 'Lahore',     tier: 'metro', rec: { housing: 21, groceries: 16, utilities: 12, healthEdu: 8, lifestyle: 12 }, saver: { housing: 17, groceries: 13, utilities: 10, healthEdu: 7, lifestyle: 7 } },
+      rawalpindi: { name: 'Rawalpindi', tier: 'tier2', rec: { housing: 17, groceries: 16, utilities: 11, healthEdu: 8, lifestyle: 11 }, saver: { housing: 14, groceries: 13, utilities: 9,  healthEdu: 7, lifestyle: 7 } },
+      peshawar:   { name: 'Peshawar',   tier: 'tier2', rec: { housing: 16, groceries: 16, utilities: 11, healthEdu: 8, lifestyle: 11 }, saver: { housing: 13, groceries: 13, utilities: 9,  healthEdu: 7, lifestyle: 7 } },
+      faisalabad: { name: 'Faisalabad', tier: 'tier2', rec: { housing: 15, groceries: 16, utilities: 12, healthEdu: 8, lifestyle: 11 }, saver: { housing: 13, groceries: 13, utilities: 9,  healthEdu: 7, lifestyle: 7 } },
+      multan:     { name: 'Multan',     tier: 'tier2', rec: { housing: 15, groceries: 16, utilities: 12, healthEdu: 8, lifestyle: 11 }, saver: { housing: 13, groceries: 13, utilities: 9,  healthEdu: 7, lifestyle: 7 } },
+      quetta:     { name: 'Quetta',     tier: 'tier2', rec: { housing: 16, groceries: 17, utilities: 12, healthEdu: 8, lifestyle: 10 }, saver: { housing: 14, groceries: 14, utilities: 9,  healthEdu: 7, lifestyle: 6 } },
+      sialkot:    { name: 'Sialkot',    tier: 'tier2', rec: { housing: 15, groceries: 16, utilities: 11, healthEdu: 8, lifestyle: 12 }, saver: { housing: 13, groceries: 13, utilities: 9,  healthEdu: 7, lifestyle: 7 } }
+    };
+
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function getCalendarMonthLabel(monthOffset) {
+      // Anchored to current date: December 2026 (month index 11, year 2026)
+      const baseYear = 2026;
+      const baseMonthIdx = 11; // Dec
+      const totalIdx = baseMonthIdx + monthOffset;
+      const year = baseYear + Math.floor(totalIdx / 12);
+      const monthName = MONTH_NAMES[totalIdx % 12];
+      return `${monthName} ${year}`;
+    }
+
+    const EXPENSE_CATEGORIES = [
+      {
+        key: 'housing',
+        label: 'Housing & Rent',
+        icon: `<svg class="w-4 h-4 text-[#064E3B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>`
+      },
+      {
+        key: 'groceries',
+        label: 'Groceries & Kitchen Staples',
+        icon: `<svg class="w-4 h-4 text-[#047857]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" /></svg>`
+      },
+      {
+        key: 'utilities',
+        label: 'Utilities, Fuel & Internet',
+        icon: `<svg class="w-4 h-4 text-[#D97706]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" /></svg>`
+      },
+      {
+        key: 'healthEdu',
+        label: 'Healthcare & Education',
+        icon: `<svg class="w-4 h-4 text-[#064E3B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" /></svg>`
+      },
+      {
+        key: 'lifestyle',
+        label: 'Personal & Lifestyle',
+        icon: `<svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const BROKERAGE_HOUSES = [
+      {
+        code: 'AKD',
+        name: 'AKD Securities (AKD Trade)',
+        category: 'broker',
+        badge: 'Top PSX Broker · Equities & Sukuk',
+        minDeposit: 'Rs. 5,000',
+        contact: '021-111-253-111',
+        openUrl: 'https://www.akdtrade.com/',
+        loginUrl: 'https://trade.akdtrade.com/',
+        logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.akdtrade.com&size=128',
+        altLogoUrl: 'https://www.google.com/s2/favicons?domain=akdtrade.com&sz=128',
+        fallbackBg: 'bg-rose-700'
+      },
+      {
+        code: 'AHL',
+        name: 'Arif Habib Limited (AHL)',
+        category: 'broker',
+        badge: 'Institutional & Retail PSX',
+        minDeposit: 'Rs. 10,000',
+        contact: '021-111-245-111',
+        openUrl: 'https://www.arifhabibltd.com/',
+        loginUrl: 'https://ahletrade.com/',
+        logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.arifhabibltd.com&size=128',
+        altLogoUrl: 'https://www.google.com/s2/favicons?domain=arifhabibltd.com&sz=128',
+        fallbackBg: 'bg-[#064E3B]'
+      },
+      {
+        code: 'JS',
+        name: 'JS Global Capital (InvestPro)',
+        category: 'broker',
+        badge: 'PSX Stocks & GOP Ijarah Sukuk',
+        minDeposit: 'Rs. 5,000',
+        contact: '021-111-574-111',
+        openUrl: 'https://www.jsgcl.com/',
+        loginUrl: 'https://jsinvestpro.com/',
+        logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.jsgcl.com&size=128',
+        altLogoUrl: 'https://www.google.com/s2/favicons?domain=jsgcl.com&sz=128',
+        fallbackBg: 'bg-blue-800'
+      },
+      {
+        code: 'KTR',
+        name: 'KTrade Securities (KASB)',
+        category: 'broker',
+        badge: 'Mobile-First PSX & Sahulat',
+        minDeposit: 'Rs. 1,000',
+        contact: '021-111-115-272',
+        openUrl: 'https://www.ktrade.pk/',
+        loginUrl: 'https://app.ktrade.pk/',
+        logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://ktrade.pk&size=128',
+        altLogoUrl: 'https://www.google.com/s2/favicons?domain=ktrade.pk&sz=128',
+        fallbackBg: 'bg-teal-700'
+      },
+      {
+        code: 'MKS',
+        name: 'Munir Khanani Securities',
+        category: 'broker',
+        badge: 'High-Volume PSX Terminal',
+        minDeposit: 'Rs. 5,000',
+        contact: '021-32462605',
+        openUrl: 'https://www.munirkhanani.com/',
+        loginUrl: 'https://trade.munirkhanani.com/',
+        logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.munirkhanani.com&size=128',
+        altLogoUrl: 'https://www.google.com/s2/favicons?domain=munirkhanani.com&sz=128',
+        fallbackBg: 'bg-amber-700'
+      },
+      {
+        code: 'AMZ',
+        name: 'Al Meezan Investment',
+        category: 'amc',
+        badge: '100% Shariah Mutual Funds',
+        minDeposit: 'Rs. 5,000',
+        contact: '0800-42525',
+        openUrl: 'https://www.almeezangroup.com/',
+        loginUrl: 'https://portal.almeezangroup.com/',
+        logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.almeezangroup.com&size=128',
+        altLogoUrl: 'https://www.google.com/s2/favicons?domain=almeezangroup.com&sz=128',
+        fallbackBg: 'bg-emerald-700'
+      },
+      {
+        code: 'UBL',
+        name: 'UBL Fund Managers',
+        category: 'amc',
+        badge: 'Money Market & Sovereign Funds',
+        minDeposit: 'Rs. 500',
+        contact: '0800-00026',
+        openUrl: 'https://www.ublfunds.com.pk/',
+        loginUrl: 'https://smart.ublfunds.com.pk/',
+        logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ublfunds.com.pk&size=128',
+        altLogoUrl: 'https://www.google.com/s2/favicons?domain=ublfunds.com.pk&sz=128',
+        fallbackBg: 'bg-sky-700'
+      }
+    ];
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function handleBrandLogoError(imgEl, altUrl) {
+      if (altUrl && imgEl.dataset.triedAlt !== '1') {
+        imgEl.dataset.triedAlt = '1';
+        imgEl.src = altUrl;
+        return;
+      }
+      imgEl.style.display = 'none';
+      if (imgEl.nextElementSibling) {
+        imgEl.nextElementSibling.style.display = 'flex';
+      }
+    }
+
+    const state = {
+      salary: 250000,
+      city: 'islamabad',
+      isFiler: true,
+      isShariah: false,
+      activePreset: 'recommended',
+      strategy: 'balanced',
+      horizon: 5,
+      granularity: 'monthly',
+      isGraphExpanded: false,
+      includeExistingInTrajectory: true,
+      brokerFilter: 'all',
+      expensesPKR: {
+        housing: 60000,
+        groceries: 40000,
+        utilities: 30000,
+        healthEdu: 20000,
+        lifestyle: 30000
+      },
+      customExpenses: [],
+      existingHoldings: [
+        {
+          id: 1,
+          name: 'Meezan Bank (MEBL)',
+          type: 'PSX Stock',
+          principal: 300000,
+          currentValue: 365000,
+          annualYield: 21.0
+        },
+        {
+          id: 2,
+          name: 'GOP Ijarah Sukuk (1Y)',
+          type: 'SBP Bond / Sukuk',
+          principal: 200000,
+          currentValue: 221000,
+          annualYield: 11.8
+        }
+      ]
+    };
+
+    let nextCustomId = 1;
+    let nextHoldingId = 3;
+    let wealthChart = null;
+
+    // =========================================================================
+    // 3. FORMATTING & BUDGET RECONCILIATION HELPERS
+    // =========================================================================
+    function formatNumberWithCommas(val) {
+      const num = Math.max(0, Math.round(Number(val) || 0));
+      return num.toLocaleString('en-US');
+    }
+
+    function parseCommaNumber(raw) {
+      const digits = String(raw ?? '').replace(/[^0-9]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatPKR(val) {
+      const num = Math.round(Number(val) || 0);
+      const sign = num < 0 ? '-' : '';
+      return `${sign}Rs. ${Math.abs(num).toLocaleString('en-US')}`;
+    }
+
+    function syncPresetAmountsFromSalary(presetName) {
+      const profile = CITY_PROFILES[state.city] || CITY_PROFILES.islamabad;
+      const pctMap = presetName === 'saver' ? profile.saver : profile.rec;
+      EXPENSE_CATEGORIES.forEach(cat => {
+        const pct = pctMap[cat.key] || 0;
+        state.expensesPKR[cat.key] = Math.round((state.salary * pct) / 100);
+      });
+    }
+
+    function computeBudgetMetrics() {
+      const salary = Math.max(0, state.salary);
+      const items = {};
+      let coreTotalPKR = 0;
+
+      EXPENSE_CATEGORIES.forEach(cat => {
+        const pkr = Math.max(0, Math.round(state.expensesPKR[cat.key] || 0));
+        const pct = salary > 0 ? +((pkr / salary) * 100).toFixed(1) : 0;
+        items[cat.key] = { pkr, pct };
+        coreTotalPKR += pkr;
+      });
+
+      let customTotalPKR = 0;
+      const customItems = state.customExpenses.map(c => {
+        const pkr = Math.max(0, Math.round(c.amount || 0));
+        const pct = salary > 0 ? +((pkr / salary) * 100).toFixed(1) : 0;
+        customTotalPKR += pkr;
+        return { ...c, pkr, pct };
+      });
+
+      const totalExpPKR = coreTotalPKR + customTotalPKR;
+      const surplusPKR = Math.max(0, salary - totalExpPKR);
+      const deficitPKR = Math.max(0, totalExpPKR - salary);
+
+      const rawExpPct = salary > 0 ? Math.round((totalExpPKR / salary) * 100) : 0;
+      const surplusSharePct = salary > 0 ? Math.max(0, Math.round((surplusPKR / salary) * 100)) : 0;
+      const barExpWidthPct = salary > 0 ? Math.min(100, (totalExpPKR / salary) * 100) : 0;
+
+      return {
+        salary,
+        items,
+        customItems,
+        totalExpPKR,
+        surplusPKR,
+        deficitPKR,
+        rawExpPct,
+        surplusSharePct,
+        barExpWidthPct
+      };
+    }
+
+    function getStrategyWeights() {
+      if (state.strategy === 'growth') return { psx: 65, bonds: 20, mmf: 15 };
+      if (state.strategy === 'income') return { psx: 20, bonds: 50, mmf: 30 };
+      return { psx: 45, bonds: 35, mmf: 20 }; // balanced
+    }
+
+    function getRecommendedPicks(psxPool, bondsPool, mmfPool) {
+      const taxRate = state.isFiler ? 0.15 : 0.30;
+      const netEquityYield = (gross) => +(gross * (1 - taxRate * 0.45)).toFixed(1);
+      const netDebtYield = (gross) => +(gross * (1 - taxRate)).toFixed(1);
+
+      if (state.isShariah) {
+        const halfPsx = Math.round(psxPool / 2);
+        const remPsx = Math.max(0, psxPool - halfPsx);
+        return [
+          {
+            ticker: 'MEBL',
+            name: 'Meezan Bank Limited',
+            badge: 'PSX Stock · Shariah',
+            badgeClass: 'bg-emerald-50 text-[#064E3B] border-emerald-200',
+            netYield: netEquityYield(21.0),
+            amount: halfPsx,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.meezanbank.com&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=meezanbank.com&sz=128'
+          },
+          {
+            ticker: 'POL',
+            name: 'Pakistan Oilfields Ltd',
+            badge: 'PSX Stock · Shariah',
+            badgeClass: 'bg-emerald-50 text-[#064E3B] border-emerald-200',
+            netYield: netEquityYield(19.5),
+            amount: remPsx,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.pakoil.com.pk&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=pakoil.com.pk&sz=128'
+          },
+          {
+            ticker: 'SUKUK',
+            name: 'GOP Ijarah Sukuk (PSX)',
+            badge: 'Sovereign Sukuk',
+            badgeClass: 'bg-amber-50 text-[#D97706] border-amber-200',
+            netYield: netDebtYield(11.8),
+            amount: bondsPool,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.psx.com.pk&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=psx.com.pk&sz=128'
+          },
+          {
+            ticker: 'MCF',
+            name: 'Al Meezan Cash Fund',
+            badge: 'Liquid Islamic Fund',
+            badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+            netYield: netDebtYield(11.6),
+            amount: mmfPool,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.almeezangroup.com&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=almeezangroup.com&sz=128'
+          }
+        ];
+      } else {
+        const halfPsx = Math.round(psxPool / 2);
+        const remPsx = Math.max(0, psxPool - halfPsx);
+        return [
+          {
+            ticker: 'FFC',
+            name: 'Fauji Fertilizer Company',
+            badge: 'PSX Dividend Leader',
+            badgeClass: 'bg-emerald-50 text-[#064E3B] border-emerald-200',
+            netYield: netEquityYield(20.5),
+            amount: halfPsx,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ffc.com.pk&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=ffc.com.pk&sz=128'
+          },
+          {
+            ticker: 'MEBL',
+            name: 'Meezan Bank Limited',
+            badge: 'PSX High Growth',
+            badgeClass: 'bg-emerald-50 text-[#064E3B] border-emerald-200',
+            netYield: netEquityYield(21.0),
+            amount: remPsx,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.meezanbank.com&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=meezanbank.com&sz=128'
+          },
+          {
+            ticker: 'T-BILL',
+            name: 'SBP 6M Market T-Bills',
+            badge: 'Sovereign Bond',
+            badgeClass: 'bg-amber-50 text-[#D97706] border-amber-200',
+            netYield: netDebtYield(12.0),
+            amount: bondsPool,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sbp.org.pk&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=sbp.org.pk&sz=128'
+          },
+          {
+            ticker: 'ULPF',
+            name: 'UBL Liquidity Plus Fund',
+            badge: 'Money Market Fund',
+            badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+            netYield: netDebtYield(12.2),
+            amount: mmfPool,
+            logoUrl: 'https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.ublfunds.com.pk&size=128',
+            altLogoUrl: 'https://www.google.com/s2/favicons?domain=ublfunds.com.pk&sz=128'
+          }
+        ];
+      }
+    }
+
+    // =========================================================================
+    // 4. MASTER RENDER PIPELINE
+    // =========================================================================
+    function renderAll(options = {}) {
+      const { skipExpenseListRebuild = false } = options;
+      const budget = computeBudgetMetrics();
+      const weights = getStrategyWeights();
+
+      const psxPool = Math.round((budget.surplusPKR * weights.psx) / 100);
+      const bondsPool = Math.round((budget.surplusPKR * weights.bonds) / 100);
+      const mmfPool = Math.max(0, budget.surplusPKR - psxPool - bondsPool);
+
+      const picks = getRecommendedPicks(psxPool, bondsPool, mmfPool);
+      const totalAllocated = picks.reduce((sum, p) => sum + p.amount, 0);
+      const blendedNetReturnPct = totalAllocated > 0
+        ? picks.reduce((sum, p) => sum + (p.netYield * (p.amount / totalAllocated)), 0)
+        : picks.reduce((sum, p) => sum + p.netYield, 0) / picks.length;
+
+      const realSpreadPct = +(blendedNetReturnPct - CPI_INFLATION * 100).toFixed(1);
+
+      // --- Update Hero Surplus Card ---
+      document.getElementById('hero-saved-badge').textContent = `${budget.surplusSharePct}% of Income Saved`;
+      document.getElementById('hero-surplus-amount').textContent = formatPKR(budget.surplusPKR);
+      document.getElementById('cta-surplus-text').textContent = formatNumberWithCommas(budget.surplusPKR);
+      document.getElementById('hero-insight-line').innerHTML = `
+        Your target portfolio yields <strong class="text-white font-semibold">~${blendedNetReturnPct.toFixed(1)}% net</strong>—beating Pakistan’s <strong class="text-emerald-200 font-semibold">9.7% inflation</strong> by <strong class="text-[#FDE68A] font-semibold">${realSpreadPct >= 0 ? '+' : ''}${realSpreadPct}%</strong> every year.
+      `;
+
+      // --- Update Left Card: Reconciled Progress Bar & Overspending State ---
+      document.getElementById('bar-exp-text').textContent = `${formatPKR(budget.totalExpPKR)} (${budget.rawExpPct}%)`;
+      document.getElementById('bar-surplus-text').textContent = `${formatPKR(budget.surplusPKR)} (${budget.surplusSharePct}%)`;
+
+      const expFillEl = document.getElementById('bar-exp-fill');
+      const surpFillEl = document.getElementById('bar-surplus-fill');
+      const summaryBoxEl = document.getElementById('budget-summary-box');
+      const warnEl = document.getElementById('overspend-warning');
+
+      expFillEl.style.width = `${budget.barExpWidthPct}%`;
+      surpFillEl.style.width = `${budget.surplusSharePct}%`;
+
+      if (budget.deficitPKR > 0) {
+        expFillEl.className = 'h-full bg-[#DC2626] transition-all duration-200';
+        summaryBoxEl.className = 'p-4 rounded-2xl bg-red-50/60 border border-red-200 space-y-2.5 transition-colors';
+        warnEl.classList.remove('hidden');
+        document.getElementById('overspend-msg').textContent = `Expenses exceed salary by ${formatPKR(budget.deficitPKR)}. Investable surplus is Rs. 0.`;
+      } else {
+        expFillEl.className = 'h-full bg-slate-800 transition-all duration-200';
+        summaryBoxEl.className = 'p-4 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] space-y-2.5 transition-colors';
+        warnEl.classList.add('hidden');
+      }
+
+      const sliderMax = Math.max(50000, budget.salary);
+
+      if (skipExpenseListRebuild) {
+        // Update sibling inputs & sliders in-place without destroying the focused input DOM node
+        EXPENSE_CATEGORIES.forEach(cat => {
+          const item = budget.items[cat.key];
+          const displayPct = Number.isInteger(item.pct) ? item.pct : item.pct.toFixed(1);
+          const pctEl = document.querySelector(`[data-pct-core="${cat.key}"]`);
+          const pkrEl = document.querySelector(`[data-manual-core="${cat.key}"]`);
+          const sliderEl = document.querySelector(`[data-slider-core="${cat.key}"]`);
+
+          if (pctEl && document.activeElement !== pctEl) {
+            pctEl.value = displayPct;
+          }
+          if (pkrEl && document.activeElement !== pkrEl) {
+            pkrEl.value = formatNumberWithCommas(item.pkr);
+          }
+          if (sliderEl) {
+            sliderEl.max = sliderMax;
+            sliderEl.value = Math.min(item.pkr, sliderMax);
+          }
+        });
+
+        budget.customItems.forEach(c => {
+          const displayPct = Number.isInteger(c.pct) ? c.pct : c.pct.toFixed(1);
+          const pctEl = document.querySelector(`[data-pct-custom="${c.id}"]`);
+          const pkrEl = document.querySelector(`[data-manual-custom="${c.id}"]`);
+          const sliderEl = document.querySelector(`[data-slider-custom="${c.id}"]`);
+
+          if (pctEl && document.activeElement !== pctEl) {
+            pctEl.value = displayPct;
+          }
+          if (pkrEl && document.activeElement !== pkrEl) {
+            pkrEl.value = formatNumberWithCommas(c.pkr);
+          }
+          if (sliderEl) {
+            sliderEl.max = sliderMax;
+            sliderEl.value = Math.min(c.pkr, sliderMax);
+          }
+        });
+      } else {
+        // --- Render Core Expense Sliders + Direct Manual PKR & Percentage Inputs ---
+        const coreHTML = EXPENSE_CATEGORIES.map(cat => {
+          const item = budget.items[cat.key];
+          const displayPct = Number.isInteger(item.pct) ? item.pct : item.pct.toFixed(1);
+          return `
+            <div class="p-4 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] hover:border-slate-300 transition-colors space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center space-x-2.5 min-w-0 flex-1">
+                  <div class="w-8 h-8 rounded-xl bg-white border border-[#E4E8E3] flex items-center justify-center shrink-0">
+                    ${cat.icon}
+                  </div>
+                  <span class="text-sm font-semibold text-slate-900 truncate">${cat.label}</span>
+                </div>
+
+                <div class="flex items-center space-x-2 shrink-0">
+                  <!-- Manual Percentage Input (%) -->
+                  <div class="relative flex items-center w-20">
+                    <input type="text" inputmode="decimal" value="${displayPct}"
+                      data-pct-core="${cat.key}"
+                      onfocus="this.select()"
+                      oninput="handleManualCorePctInput('${cat.key}', this)"
+                      onblur="syncAllExpenseDisplayValues()"
+                      aria-label="${cat.label} percentage of salary"
+                      class="w-full pl-2 pr-6 py-1.5 text-right text-xs font-bold tabular-nums text-[#064E3B] bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none transition-all" />
+                    <span class="absolute right-2.5 text-xs font-bold text-slate-400 pointer-events-none">%</span>
+                  </div>
+
+                  <!-- Direct Manual PKR Input Synced Two-Way with Slider & % -->
+                  <div class="relative flex items-center w-32 sm:w-36">
+                    <span class="absolute left-3 text-xs font-bold text-slate-400 pointer-events-none">Rs.</span>
+                    <input type="text" inputmode="numeric" value="${formatNumberWithCommas(item.pkr)}"
+                      data-manual-core="${cat.key}"
+                      onfocus="this.select()"
+                      oninput="handleManualCoreInput('${cat.key}', this)"
+                      onblur="syncAllExpenseDisplayValues()"
+                      aria-label="${cat.label} manual amount in PKR"
+                      class="w-full pl-9 pr-3 py-1.5 text-right text-sm font-bold tabular-nums text-slate-900 bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none transition-all" />
+                  </div>
+                </div>
+              </div>
+
+              <input type="range" min="0" max="${sliderMax}" step="500" value="${Math.min(item.pkr, sliderMax)}"
+                data-slider-core="${cat.key}"
+                oninput="handleCoreSliderChange('${cat.key}', this.value)"
+                aria-label="${cat.label} slider"
+                class="rizq-slider" />
+            </div>
+          `;
+        }).join('');
+
+        // --- Render Custom Expense Items (If Any) ---
+        const customHTML = budget.customItems.map(c => {
+          const displayPct = Number.isInteger(c.pct) ? c.pct : c.pct.toFixed(1);
+          return `
+          <div class="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2 flex-1 min-w-[140px]">
+                <span class="w-2 h-2 rounded-full bg-[#064E3B] shrink-0"></span>
+                <input type="text" value="${escapeHTML(c.label)}"
+                  placeholder="Custom expense name..."
+                  oninput="handleCustomLabelChange(${c.id}, this.value)"
+                  aria-label="Custom expense name"
+                  class="w-full px-2.5 py-1 text-sm font-semibold text-slate-900 bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-lg outline-none" />
+              </div>
+
+              <div class="flex items-center space-x-2 shrink-0">
+                <!-- Manual Custom Percentage Input (%) -->
+                <div class="relative flex items-center w-20">
+                  <input type="text" inputmode="decimal" value="${displayPct}"
+                    data-pct-custom="${c.id}"
+                    onfocus="this.select()"
+                    oninput="handleManualCustomPctInput(${c.id}, this)"
+                    onblur="syncAllExpenseDisplayValues()"
+                    aria-label="Custom expense percentage of salary"
+                    class="w-full pl-2 pr-6 py-1.5 text-right text-xs font-bold tabular-nums text-[#064E3B] bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none" />
+                  <span class="absolute right-2.5 text-xs font-bold text-slate-400 pointer-events-none">%</span>
+                </div>
+
+                <div class="relative flex items-center w-32 sm:w-36">
+                  <span class="absolute left-3 text-xs font-bold text-slate-400 pointer-events-none">Rs.</span>
+                  <input type="text" inputmode="numeric" value="${formatNumberWithCommas(c.pkr)}"
+                    data-manual-custom="${c.id}"
+                    onfocus="this.select()"
+                    oninput="handleManualCustomInput(${c.id}, this)"
+                    onblur="syncAllExpenseDisplayValues()"
+                    aria-label="Custom expense amount in PKR"
+                    class="w-full pl-9 pr-3 py-1.5 text-right text-sm font-bold tabular-nums text-slate-900 bg-white border border-[#E4E8E3] focus:border-[#064E3B] rounded-xl outline-none" />
+                </div>
+
+                <button type="button" onclick="removeCustomExpense(${c.id})"
+                  title="Remove expense"
+                  aria-label="Remove custom expense"
+                  class="p-1.5 rounded-xl text-slate-400 hover:text-[#DC2626] hover:bg-red-50 transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <input type="range" min="0" max="${sliderMax}" step="500" value="${Math.min(c.pkr, sliderMax)}"
+              data-slider-custom="${c.id}"
+              oninput="handleCustomSliderChange(${c.id}, this.value)"
+              aria-label="Custom expense slider"
+              class="rizq-slider" />
+          </div>
+        `;
+        }).join('');
+
+        document.getElementById('expense-sliders-list').innerHTML = coreHTML + customHTML;
+      }
+
+      // --- Update Right Card: Visual Split Bar & Top Pick Cards ---
+      document.getElementById('bucket-bar-psx').style.width = `${weights.psx}%`;
+      document.getElementById('bucket-bar-bonds').style.width = `${weights.bonds}%`;
+      document.getElementById('bucket-bar-mmf').style.width = `${weights.mmf}%`;
+
+      document.getElementById('bucket-lbl-bonds').textContent = state.isShariah ? 'GOP Sukuk' : 'SBP Bonds';
+      document.getElementById('bucket-val-psx').textContent = `${formatPKR(psxPool)} (${weights.psx}%)`;
+      document.getElementById('bucket-val-bonds').textContent = `${formatPKR(bondsPool)} (${weights.bonds}%)`;
+      document.getElementById('bucket-val-mmf').textContent = `${formatPKR(mmfPool)} (${weights.mmf}%)`;
+
+      document.getElementById('picks-mode-label').textContent = state.isShariah
+        ? '100% Shariah Compliant'
+        : 'Conventional + Sovereign';
+
+      const picksHTML = picks.map(pick => `
+        <div class="p-4 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] hover:border-[#064E3B]/40 transition-all flex items-center justify-between gap-3">
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-white border border-[#E4E8E3] p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+              <img src="${pick.logoUrl}" alt="${pick.name} logo"
+                onerror="handleBrandLogoError(this, '${pick.altLogoUrl}')"
+                class="w-full h-full object-contain" />
+              <span style="display:none" class="w-full h-full rounded-lg bg-slate-900 text-white text-[10px] font-extrabold font-display items-center justify-center">
+                ${pick.ticker}
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-extrabold font-display px-1.5 py-0.5 rounded-md bg-slate-900 text-white tracking-wide">${pick.ticker}</span>
+                <span class="text-sm font-bold text-slate-900 truncate">${pick.name}</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${pick.badgeClass}">${pick.badge}</span>
+                <span class="text-xs font-semibold text-[#047857] tabular-nums">~${pick.netYield.toFixed(1)}% Net Yield</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 tabular-nums">
+            <span class="block text-[11px] font-medium text-slate-400">Monthly Buy</span>
+            <span class="text-base sm:text-lg font-extrabold font-display text-slate-900">${formatPKR(pick.amount)}</span>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('top-picks-container').innerHTML = picksHTML;
+
+      // --- Render Existing Portfolio & Brokerage Houses ---
+      const existingSummary = renderExistingPortfolio();
+      renderBrokerageHouses();
+
+      // --- Update Bottom Wealth Trajectory Card ---
+      renderWealthChart(budget.surplusPKR, blendedNetReturnPct / 100, existingSummary);
+    }
+
+    function renderExistingPortfolio() {
+      const taxRate = state.isFiler ? 0.15 : 0.30;
+      let totalPrincipal = 0;
+      let totalCurrent = 0;
+      let weightedNetAnnualReturn = 0;
+
+      const listEl = document.getElementById('existing-holdings-list');
+
+      if (state.existingHoldings.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-5 rounded-2xl bg-[#F9FAF8] border border-dashed border-[#E4E8E3] text-center text-xs text-slate-500">
+            No existing investments added yet. Use the form above to track your PSX shares, T-Bills, Sukuk, or Mutual Funds.
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.existingHoldings.map(h => {
+          const gain = h.currentValue - h.principal;
+          const gainPct = h.principal > 0 ? ((gain / h.principal) * 100) : 0;
+          const isPositive = gain >= 0;
+          const effectiveTax = h.type === 'PSX Stock' ? taxRate * 0.45 : taxRate;
+          const netYieldPct = +(h.annualYield * (1 - effectiveTax)).toFixed(1);
+          const estAnnualIncome = Math.round(h.currentValue * (netYieldPct / 100));
+
+          totalPrincipal += h.principal;
+          totalCurrent += h.currentValue;
+          weightedNetAnnualReturn += estAnnualIncome;
+
+          return `
+            <div class="p-3.5 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] flex flex-wrap items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900 truncate">${escapeHTML(h.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-[#E4E8E3] text-slate-600">${escapeHTML(h.type)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 mt-1 text-xs tabular-nums text-slate-500">
+                  <span>Cost: <strong class="text-slate-700">${formatPKR(h.principal)}</strong></span>
+                  <span>Current: <strong class="text-slate-900">${formatPKR(h.currentValue)}</strong></span>
+                  <span>Net Yield: <strong class="text-[#047857]">~${netYieldPct}%/yr</strong></span>
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-3 shrink-0 tabular-nums">
+                <div class="text-right">
+                  <span class="block text-xs font-extrabold ${isPositive ? 'text-[#047857]' : 'text-[#DC2626]'}">
+                    ${isPositive ? '+' : ''}${formatPKR(gain)} (${isPositive ? '+' : ''}${gainPct.toFixed(1)}%)
+                  </span>
+                  <span class="block text-[11px] text-slate-500">+${formatPKR(estAnnualIncome)}/yr est.</span>
+                </div>
+                <button type="button" onclick="removeExistingHolding(${h.id})"
+                  aria-label="Remove holding"
+                  class="p-1.5 rounded-xl text-slate-400 hover:text-[#DC2626] hover:bg-red-50 transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const netGain = totalCurrent - totalPrincipal;
+      const netGainPct = totalPrincipal > 0 ? (netGain / totalPrincipal) * 100 : 0;
+      const isGainPos = netGain >= 0;
+
+      document.getElementById('exist-total-current').textContent = formatPKR(totalCurrent);
+      const gainEl = document.getElementById('exist-total-gain');
+      gainEl.textContent = `${isGainPos ? '+' : ''}${formatPKR(netGain)} (${isGainPos ? '+' : ''}${netGainPct.toFixed(1)}%)`;
+      gainEl.className = `text-sm sm:text-lg font-extrabold font-display mt-0.5 ${isGainPos ? 'text-[#047857]' : 'text-[#DC2626]'}`;
+      document.getElementById('exist-annual-return').textContent = `+${formatPKR(weightedNetAnnualReturn)} / yr`;
+
+      const blendedExistingRate = totalCurrent > 0 ? (weightedNetAnnualReturn / totalCurrent) : 0;
+      return {
+        totalPrincipal,
+        totalCurrent,
+        blendedExistingRate
+      };
+    }
+
+    function renderBrokerageHouses() {
+      const searchEl = document.getElementById('brk-search');
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+      const filtered = BROKERAGE_HOUSES.filter(b => {
+        const matchesCat = state.brokerFilter === 'all' || b.category === state.brokerFilter;
+        const matchesSearch = !query || b.name.toLowerCase().includes(query) || b.badge.toLowerCase().includes(query) || b.code.toLowerCase().includes(query);
+        return matchesCat && matchesSearch;
+      });
+
+      const container = document.getElementById('brokerage-houses-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-5 rounded-2xl bg-[#F9FAF8] border border-dashed border-[#E4E8E3] text-center text-xs text-slate-500">
+            No matching brokerage house or fund found. Try clearing the search filter.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => `
+        <div class="p-3.5 rounded-2xl bg-[#F9FAF8] border border-[#E4E8E3] hover:border-[#064E3B]/40 transition-all space-y-2.5">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center space-x-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-white border border-[#E4E8E3] p-1.5 shadow-2xs flex items-center justify-center shrink-0 overflow-hidden" title="${b.name}">
+                <img src="${b.logoUrl}" alt="${b.name} official logo"
+                  onerror="handleBrandLogoError(this, '${b.altLogoUrl}')"
+                  class="w-full h-full object-contain" />
+                <span style="display:none" class="w-full h-full rounded-lg ${b.fallbackBg} text-white text-[11px] font-extrabold font-display items-center justify-center">
+                  ${b.code}
+                </span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${b.name}</h3>
+                </div>
+                <p class="text-[11px] font-medium text-[#047857] truncate">${b.badge}</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-[#E4E8E3] text-slate-600 tabular-nums shrink-0">
+              Min ${b.minDeposit}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+            <a href="tel:${b.contact.replace(/[^0-9+]/g, '')}"
+              class="inline-flex items-center space-x-1 text-[11px] font-semibold text-slate-600 hover:text-[#064E3B] tabular-nums">
+              <svg class="w-3.5 h-3.5 text-[#064E3B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+              </svg>
+              <span>${b.contact}</span>
+            </a>
+
+            <div class="flex items-center space-x-1.5 shrink-0">
+              <a href="${b.openUrl}" target="_blank" rel="noopener noreferrer"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-[#E4E8E3] hover:border-[#064E3B] text-slate-700 hover:text-[#064E3B] transition-all">
+                Open
+              </a>
+              <a href="${b.loginUrl}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#064E3B] hover:bg-[#047857] text-white transition-all">
+                <span>Login</span>
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderWealthChart(monthlySurplus, annualReturnRate, existingSummary = { totalCurrent: 0, blendedExistingRate: 0 }) {
+      const years = state.horizon;
+      const totalMonths = years * 12;
+      const monthlyRate = Math.pow(1 + annualReturnRate, 1 / 12) - 1;
+      const monthlyInflation = Math.pow(1 + CPI_INFLATION, 1 / 12) - 1;
+      const isMonthly = state.granularity === 'monthly';
+
+      const startingCapital = state.includeExistingInTrajectory ? (existingSummary.totalCurrent || 0) : 0;
+      const existingMonthlyRate = existingSummary.blendedExistingRate > 0
+        ? Math.pow(1 + existingSummary.blendedExistingRate, 1 / 12) - 1
+        : monthlyRate;
+
+      const startMonthName = getCalendarMonthLabel(1);
+      const endMonthName = getCalendarMonthLabel(totalMonths);
+
+      document.getElementById('trajectory-heading').textContent = isMonthly
+        ? `Month-by-Month Wealth Trajectory (${years} ${years === 1 ? 'Year' : 'Years'}: ${startMonthName} – ${endMonthName})`
+        : `Yearly Long-Term Wealth Trajectory (${years} ${years === 1 ? 'Year' : 'Years'})`;
+
+      document.getElementById('schedule-badge').textContent = `${totalMonths} Months (${startMonthName} – ${endMonthName})`;
+
+      const labels = isMonthly ? [getCalendarMonthLabel(0)] : ['Dec 2026'];
+      const investedSeries = [Math.round(startingCapital)];
+      const contributedSeries = [Math.round(startingCapital)];
+      const cashRealSeries = [Math.round(startingCapital)];
+
+      const scheduleRows = [];
+
+      let existingBal = startingCapital;
+      let newInvestedBal = 0;
+      let cashRealBal = startingCapital;
+      let totalContributed = startingCapital;
+
+      for (let m = 1; m <= totalMonths; m++) {
+        const monthLabel = getCalendarMonthLabel(m);
+        const prevTotal = existingBal + newInvestedBal;
+
+        existingBal = existingBal * (1 + existingMonthlyRate);
+        newInvestedBal = (newInvestedBal + monthlySurplus) * (1 + monthlyRate);
+        const investedBal = existingBal + newInvestedBal;
+
+        const monthlyYieldEarned = Math.max(0, investedBal - prevTotal - monthlySurplus);
+
+        cashRealBal = (cashRealBal + monthlySurplus) / (1 + monthlyInflation);
+        totalContributed += monthlySurplus;
+
+        scheduleRows.push({
+          month: m,
+          monthLabel,
+          monthlyInvested: monthlySurplus,
+          monthlyYield: Math.round(monthlyYieldEarned),
+          cumulativeInvested: Math.round(totalContributed),
+          portfolioValue: Math.round(investedBal),
+          realValue: Math.round(cashRealBal)
+        });
+
+        if (isMonthly) {
+          labels.push(monthLabel);
+          investedSeries.push(Math.round(investedBal));
+          contributedSeries.push(Math.round(totalContributed));
+          cashRealSeries.push(Math.round(cashRealBal));
+        } else if (m % 12 === 0) {
+          labels.push(`${monthLabel} (Yr ${m / 12})`);
+          investedSeries.push(Math.round(investedBal));
+          contributedSeries.push(Math.round(totalContributed));
+          cashRealSeries.push(Math.round(cashRealBal));
+        }
+      }
+
+      const finalInvested = Math.round(existingBal + newInvestedBal);
+      const finalCashReal = Math.round(cashRealBal);
+      const netGain = Math.max(0, finalInvested - totalContributed);
+      const inflationBeatenBy = Math.max(0, finalInvested - finalCashReal);
+
+      document.getElementById('kpi-contributed').textContent = formatPKR(totalContributed);
+      document.getElementById('kpi-contributed-sub').textContent = startingCapital > 0
+        ? `Includes ${formatPKR(startingCapital)} starting portfolio`
+        : `${totalMonths} monthly deposits`;
+
+      document.getElementById('kpi-projected').textContent = formatPKR(finalInvested);
+      document.getElementById('kpi-projected-sub').textContent = `+${formatPKR(netGain)} net compounding gain`;
+
+      document.getElementById('kpi-beat-inflation').textContent = `+${formatPKR(inflationBeatenBy)}`;
+
+      // Render Month-by-Month Schedule Table
+      const scheduleBody = document.getElementById('monthly-schedule-body');
+      scheduleBody.innerHTML = scheduleRows.map(r => {
+        const isYearEnd = r.month % 12 === 0;
+        return `
+          <tr class="${isYearEnd ? 'bg-emerald-50/40 font-semibold' : 'hover:bg-slate-50'} transition-colors">
+            <td class="px-4 py-2.5 text-slate-900 whitespace-nowrap">
+              <span class="font-bold">${r.monthLabel}</span>
+              ${isYearEnd ? `<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#064E3B] text-white">Yr ${r.month / 12}</span>` : ''}
+            </td>
+            <td class="px-4 py-2.5 text-right text-slate-700 whitespace-nowrap">${formatPKR(r.monthlyInvested)}</td>
+            <td class="px-4 py-2.5 text-right text-[#047857] font-semibold whitespace-nowrap">+${formatPKR(r.monthlyYield)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-700 whitespace-nowrap">${formatPKR(r.cumulativeInvested)}</td>
+            <td class="px-4 py-2.5 text-right font-extrabold text-[#064E3B] whitespace-nowrap">${formatPKR(r.portfolioValue)}</td>
+            <td class="px-4 py-2.5 text-right text-slate-500 whitespace-nowrap">${formatPKR(r.realValue)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const ctx = document.getElementById('wealthTrajectoryChart').getContext('2d');
+      if (wealthChart) {
+        wealthChart.destroy();
+      }
+
+      const pointRadius = isMonthly ? (totalMonths <= 24 ? 3.5 : totalMonths <= 60 ? 2 : 0) : 4.5;
+      const xTickLimit = state.isGraphExpanded
+        ? (isMonthly ? (totalMonths <= 36 ? 37 : 25) : 16)
+        : (isMonthly ? 13 : 16);
+
+      wealthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Projected Portfolio Value',
+              data: investedSeries,
+              borderColor: '#064E3B',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.28,
+              pointRadius,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#10B981',
+              pointBorderColor: '#064E3B',
+              pointBorderWidth: 1.5
+            },
+            {
+              label: 'Cumulative Principal Invested',
+              data: contributedSeries,
+              borderColor: '#D97706',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [4, 4],
+              fill: false,
+              tension: 0.1,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#D97706'
+            },
+            {
+              label: 'Idle Bank Cash (Inflation-Adjusted)',
+              data: cashRealSeries,
+              borderColor: '#DC2626',
+              backgroundColor: 'rgba(220, 38, 38, 0.05)',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              fill: true,
+              tension: 0.22,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#DC2626'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                font: { family: 'Inter', size: 12, weight: '600' },
+                color: '#334155'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
+              bodyFont: { family: 'Inter', size: 12 },
+              padding: 12,
+              cornerRadius: 12,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return idx === 0
+                    ? `Start (${items[0].label})`
+                    : `Month ${idx} — ${items[0].label}`;
+                },
+                label: (c) => ` ${c.dataset.label}: ${formatPKR(c.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              title: {
+                display: true,
+                text: isMonthly ? 'Calendar Month & Year' : 'Fiscal Horizon (Month & Year)',
+                color: '#475569',
+                font: { family: 'Inter', size: 11, weight: '700' },
+                padding: { top: 6 }
+              },
+              ticks: {
+                color: '#475569',
+                font: { family: 'Inter', size: 11, weight: '600' },
+                maxRotation: 45,
+                minRotation: 25,
+                autoSkip: true,
+                maxTicksLimit: xTickLimit
+              }
+            },
+            y: {
+              grid: { color: '#F1F5F9' },
+              border: { display: false },
+              ticks: {
+                color: '#64748B',
+                font: { family: 'Inter', size: 11, weight: '500' },
+                callback: (v) => {
+                  if (v >= 1000000) return `Rs. ${(v / 1000000).toFixed(1)}M`;
+                  if (v >= 1000) return `Rs. ${(v / 1000).toFixed(0)}k`;
+                  return `Rs. ${v}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE CONTROLS (MANUAL INPUTS, CUSTOM ITEMS & TRAJECTORIES)
+    // =========================================================================
+    function formatInputWithCursor(inputEl, numericVal) {
+      const oldLen = inputEl.value.length;
+      const oldPos = inputEl.selectionStart ?? oldLen;
+      const distFromEnd = oldLen - oldPos;
+      const formatted = inputEl.value.trim() === '' ? '' : formatNumberWithCommas(numericVal);
+      inputEl.value = formatted;
+      const newPos = Math.max(0, formatted.length - distFromEnd);
+      try { inputEl.setSelectionRange(newPos, newPos); } catch (_) {}
+    }
+
+    function handleSalaryInput(inputEl) {
+      const clean = parseCommaNumber(inputEl.value);
+      state.salary = clean;
+      formatInputWithCursor(inputEl, clean);
+      if (state.activePreset !== 'custom') {
+        syncPresetAmountsFromSalary(state.activePreset);
+      }
+      updateSalaryPills(clean);
+      renderAll();
+    }
+
+    function setSalary(amount) {
+      state.salary = amount;
+      document.getElementById('salary-input').value = formatNumberWithCommas(amount);
+      if (state.activePreset !== 'custom') {
+        syncPresetAmountsFromSalary(state.activePreset);
+      }
+      updateSalaryPills(amount);
+      renderAll();
+    }
+
+    function updateSalaryPills(activeAmount) {
+      document.querySelectorAll('.sal-pill').forEach(btn => {
+        const val = Number(btn.getAttribute('data-sal'));
+        btn.className = val === activeAmount
+          ? 'sal-pill px-4 py-1.5 rounded-full text-xs font-semibold tabular-nums bg-[#064E3B] border border-[#064E3B] text-white transition-all'
+          : 'sal-pill px-4 py-1.5 rounded-full text-xs font-semibold tabular-nums bg-[#F9FAF8] border border-[#E4E8E3] text-slate-700 hover:border-[#064E3B] transition-all';
+      });
+    }
+
+    function setFiler(isFiler) {
+      state.isFiler = isFiler;
+      document.getElementById('btn-filer').className = isFiler
+        ? 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all bg-[#064E3B] text-white shadow-2xs'
+        : 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      document.getElementById('btn-nonfiler').className = !isFiler
+        ? 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all bg-[#064E3B] text-white shadow-2xs'
+        : 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      renderAll();
+    }
+
+    function setShariah(isShariah) {
+      state.isShariah = isShariah;
+      document.getElementById('btn-shariah').className = isShariah
+        ? 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all bg-[#064E3B] text-white shadow-2xs'
+        : 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      document.getElementById('btn-conv').className = !isShariah
+        ? 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all bg-[#064E3B] text-white shadow-2xs'
+        : 'px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      renderAll();
+    }
+
+    function setCity(cityKey, groupType) {
+      if (!cityKey) return;
+      state.city = cityKey;
+
+      const metroEl = document.getElementById('metro-select');
+      const tier2El = document.getElementById('tier2-select');
+
+      const activeSelectClass = 'px-3 py-1.5 text-xs font-bold rounded-full bg-[#064E3B] border border-[#064E3B] text-white outline-none transition-all cursor-pointer';
+      const inactiveSelectClass = 'px-3 py-1.5 text-xs font-bold rounded-full bg-white border border-[#E4E8E3] text-slate-800 hover:border-[#064E3B] outline-none transition-all cursor-pointer';
+
+      if (groupType === 'metro') {
+        metroEl.value = cityKey;
+        tier2El.selectedIndex = 0;
+        metroEl.className = activeSelectClass;
+        tier2El.className = inactiveSelectClass;
+      } else {
+        tier2El.value = cityKey;
+        metroEl.selectedIndex = 0;
+        tier2El.className = activeSelectClass;
+        metroEl.className = inactiveSelectClass;
+      }
+
+      if (state.activePreset === 'custom') {
+        state.activePreset = 'recommended';
+        updateBudgetPresetPills('recommended');
+      }
+      syncPresetAmountsFromSalary(state.activePreset);
+      renderAll();
+    }
+
+    function addExistingHolding() {
+      const nameInput = document.getElementById('hold-name');
+      const typeInput = document.getElementById('hold-type');
+      const principalInput = document.getElementById('hold-principal');
+      const currentInput = document.getElementById('hold-current');
+      const yieldInput = document.getElementById('hold-yield');
+      const errorEl = document.getElementById('holding-form-error');
+
+      const name = nameInput.value.trim();
+      const type = typeInput.value;
+      const principal = parseCommaNumber(principalInput.value);
+      const currentValue = parseCommaNumber(currentInput.value);
+      const annualYield = Math.max(0, Math.min(100, parseFloat(yieldInput.value) || 0));
+
+      if (!name || principal <= 0 || currentValue <= 0) {
+        errorEl.textContent = 'Please enter an asset name, invested amount, and current value.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      state.existingHoldings.push({
+        id: nextHoldingId++,
+        name,
+        type,
+        principal,
+        currentValue,
+        annualYield
+      });
+
+      nameInput.value = '';
+      principalInput.value = '';
+      currentInput.value = '';
+      renderAll();
+    }
+
+    function removeExistingHolding(id) {
+      state.existingHoldings = state.existingHoldings.filter(h => h.id !== id);
+      renderAll();
+    }
+
+    function toggleIncludeExisting(checked) {
+      state.includeExistingInTrajectory = checked;
+      renderAll();
+    }
+
+    function setBrokerFilter(filter) {
+      state.brokerFilter = filter;
+      ['all', 'broker', 'amc'].forEach(f => {
+        const el = document.getElementById(`brk-filter-${f}`);
+        if (el) {
+          el.className = f === filter
+            ? 'px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#064E3B] text-white transition-all'
+            : 'px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+      renderBrokerageHouses();
+    }
+
+    function toggleGraphExpand() {
+      state.isGraphExpanded = !state.isGraphExpanded;
+      const chartCol = document.getElementById('trajectory-chart-col');
+      const kpisCol = document.getElementById('trajectory-kpis-col');
+      const expandBtn = document.getElementById('btn-expand-graph');
+      const expandLbl = document.getElementById('expand-graph-label');
+      const expandIcon = document.getElementById('expand-graph-icon');
+
+      if (state.isGraphExpanded) {
+        chartCol.className = 'lg:col-span-12 relative w-full h-[460px] sm:h-[540px] transition-all duration-300';
+        kpisCol.className = 'lg:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-4';
+        expandBtn.className = 'inline-flex items-center space-x-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-[#064E3B] border border-[#064E3B] text-white shadow-2xs transition-all';
+        expandLbl.textContent = 'Collapse Graph';
+        expandIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />';
+      } else {
+        chartCol.className = 'lg:col-span-8 relative w-full h-[310px] sm:h-[340px] transition-all duration-300';
+        kpisCol.className = 'lg:col-span-4 space-y-4';
+        expandBtn.className = 'inline-flex items-center space-x-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl bg-white border border-[#E4E8E3] hover:border-[#064E3B] text-slate-700 hover:text-[#064E3B] shadow-2xs transition-all';
+        expandLbl.textContent = 'Expand Graph';
+        expandIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />';
+      }
+
+      renderAll();
+    }
+
+    function applyBudgetPreset(preset) {
+      if (preset === 'reset') {
+        state.customExpenses = [];
+        state.activePreset = 'recommended';
+        updateBudgetPresetPills('reset');
+        syncPresetAmountsFromSalary('recommended');
+      } else {
+        state.activePreset = preset;
+        updateBudgetPresetPills(preset);
+        syncPresetAmountsFromSalary(preset);
+      }
+      renderAll();
+    }
+
+    function updateBudgetPresetPills(active) {
+      ['recommended', 'saver', 'reset'].forEach(p => {
+        const id = p === 'recommended' ? 'preset-rec' : `preset-${p}`;
+        const el = document.getElementById(id);
+        if (el) {
+          el.className = p === active
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#064E3B] text-white transition-all'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+    }
+
+    function parseDecimalPct(raw) {
+      const sanitized = String(raw ?? '').replace(/[^0-9.]/g, '');
+      const parts = sanitized.split('.');
+      const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : sanitized;
+      const num = parseFloat(normalized);
+      return {
+        displayStr: normalized,
+        numericVal: Number.isFinite(num) ? Math.max(0, Math.min(200, num)) : 0
+      };
+    }
+
+    function syncAllExpenseDisplayValues() {
+      renderAll({ skipExpenseListRebuild: false });
+    }
+
+    function handleManualCoreInput(key, inputEl) {
+      const clean = parseCommaNumber(inputEl.value);
+      state.expensesPKR[key] = clean;
+      state.activePreset = 'custom';
+      updateBudgetPresetPills('custom');
+
+      formatInputWithCursor(inputEl, clean);
+      renderAll({ skipExpenseListRebuild: true });
+    }
+
+    function handleManualCorePctInput(key, inputEl) {
+      const { displayStr, numericVal } = parseDecimalPct(inputEl.value);
+      if (inputEl.value !== displayStr) {
+        inputEl.value = displayStr;
+      }
+      state.expensesPKR[key] = Math.round((state.salary * numericVal) / 100);
+      state.activePreset = 'custom';
+      updateBudgetPresetPills('custom');
+
+      renderAll({ skipExpenseListRebuild: true });
+    }
+
+    function handleCoreSliderChange(key, rawVal) {
+      const clean = Math.max(0, Math.round(Number(rawVal) || 0));
+      state.expensesPKR[key] = clean;
+      state.activePreset = 'custom';
+      updateBudgetPresetPills('custom');
+      renderAll({ skipExpenseListRebuild: true });
+    }
+
+    function addCustomExpense() {
+      const defaultAmt = Math.min(10000, Math.round(state.salary * 0.04));
+      state.customExpenses.push({
+        id: nextCustomId++,
+        label: 'Custom Expense',
+        amount: defaultAmt
+      });
+      state.activePreset = 'custom';
+      updateBudgetPresetPills('custom');
+      renderAll();
+    }
+
+    function removeCustomExpense(id) {
+      state.customExpenses = state.customExpenses.filter(c => c.id !== id);
+      renderAll();
+    }
+
+    function handleCustomLabelChange(id, val) {
+      const item = state.customExpenses.find(c => c.id === id);
+      if (item) {
+        item.label = val;
+      }
+    }
+
+    function handleManualCustomInput(id, inputEl) {
+      const item = state.customExpenses.find(c => c.id === id);
+      if (!item) return;
+      const clean = parseCommaNumber(inputEl.value);
+      item.amount = clean;
+      state.activePreset = 'custom';
+      updateBudgetPresetPills('custom');
+
+      formatInputWithCursor(inputEl, clean);
+      renderAll({ skipExpenseListRebuild: true });
+    }
+
+    function handleManualCustomPctInput(id, inputEl) {
+      const item = state.customExpenses.find(c => c.id === id);
+      if (!item) return;
+      const { displayStr, numericVal } = parseDecimalPct(inputEl.value);
+      if (inputEl.value !== displayStr) {
+        inputEl.value = displayStr;
+      }
+      item.amount = Math.round((state.salary * numericVal) / 100);
+      state.activePreset = 'custom';
+      updateBudgetPresetPills('custom');
+
+      renderAll({ skipExpenseListRebuild: true });
+    }
+
+    function handleCustomSliderChange(id, rawVal) {
+      const item = state.customExpenses.find(c => c.id === id);
+      if (!item) return;
+      item.amount = Math.max(0, Math.round(Number(rawVal) || 0));
+      state.activePreset = 'custom';
+      updateBudgetPresetPills('custom');
+      renderAll({ skipExpenseListRebuild: true });
+    }
+
+    function setStrategy(strat) {
+      state.strategy = strat;
+      ['balanced', 'growth', 'income'].forEach(s => {
+        document.getElementById(`strat-${s}`).className = s === strat
+          ? 'px-3 py-1 text-xs font-semibold rounded-lg bg-[#064E3B] text-white transition-all'
+          : 'px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+      });
+      renderAll();
+    }
+
+    function setTrajectoryGranularity(gran) {
+      state.granularity = gran;
+      document.getElementById('gran-monthly').className = gran === 'monthly'
+        ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#064E3B] text-white shadow-2xs transition-all'
+        : 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+      document.getElementById('gran-yearly').className = gran === 'yearly'
+        ? 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-[#064E3B] text-white shadow-2xs transition-all'
+        : 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+      renderAll();
+    }
+
+    function setHorizon(years) {
+      const clamped = Math.max(1, Math.min(15, Math.round(Number(years) || 5)));
+      state.horizon = clamped;
+
+      const sliderEl = document.getElementById('horizon-slider');
+      if (sliderEl) sliderEl.value = clamped;
+
+      const badgeEl = document.getElementById('horizon-badge');
+      if (badgeEl) badgeEl.textContent = `${clamped}Y (${clamped * 12}M)`;
+
+      [1, 3, 5, 10, 15].forEach(y => {
+        const btn = document.getElementById(`hor-${y}`);
+        if (btn) {
+          btn.className = y === clamped
+            ? 'hor-pill px-2.5 py-1 text-xs font-bold rounded-lg bg-[#064E3B] text-white shadow-2xs transition-all'
+            : 'hor-pill px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+        }
+      });
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      setupScrollSpy();
+      syncPresetAmountsFromSalary('recommended');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
